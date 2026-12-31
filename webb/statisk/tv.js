@@ -104,9 +104,12 @@ function visaAffisch(m) {
     under = `${m.facit.artist} – ${m.facit.titel}`;
   } else {
     const flest = Math.max(...m.spelare.map((s) => s.publik));
-    const vinnare = m.spelare.filter((s) => s.publik === flest).map((s) => s.namn);
-    rubrik = `${vinnare.join(" & ")} vinner turnén!`;
+    const vinnare = m.spelare.filter((s) => s.publik === flest);
+    const namn = vinnare.map((s) => s.namn).join(" & ");
+    rubrik = `${namn} ${m.scener[vinnare[0].scen].slut}!`;
     under = `${tal(flest)} i publiken`;
+    // Ensam på turné finns ingen att vinna över.
+    if (m.spelare.length > 1) under += vinnare.length > 1 ? ". Delad seger!" : ". Det räckte till seger!";
   }
   $("rubrik").textContent = rubrik;
   $("under").textContent = under;

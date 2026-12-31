@@ -169,6 +169,10 @@ func TestHelTurne(t *testing.T) {
 	if al.Plats != 1 || bl.Plats != 2 || bl.Publik != minPublik || al.Publik <= startPublik {
 		t.Fatalf("fel slut: %+v %+v", al, bl)
 	}
+	// Tio fullträffar med minsta satsning räcker till folkparken.
+	if al.Antal != 2 || !strings.Contains(al.Slut, "folkparken") || !strings.Contains(bl.Slut, "källaren") {
+		t.Fatalf("fel sluttext: %+v %+v", al, bl)
+	}
 	a.skicka(`{"typ":"vidare","fas":"slut","runda":10}`)
 	if m, _ := vanta(a, iFas(fasLobby)); m.Publik != startPublik {
 		t.Fatalf("publiken nollställdes inte: %d", m.Publik)

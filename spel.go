@@ -128,7 +128,9 @@ type mobilLage struct {
 	Namn       string     `json:"namn"`
 	Publik     int        `json:"publik"`
 	Scen       string     `json:"scen"`
+	Slut       string     `json:"slut"`
 	Plats      int        `json:"plats"`
+	Antal      int        `json:"antal"` // spelare med i turnén
 	Satsningar []satsning `json:"satsningar"`
 	MaxAr      int        `json:"maxAr"`
 	Svar       *svar      `json:"svar"`
@@ -350,7 +352,8 @@ func (s *spel) tvLage() tvLage {
 func (s *spel) mobilLage(sp *spelare) mobilLage {
 	l := mobilLage{
 		lage: s.gemensamt(), Token: sp.token, Namn: sp.namn, Publik: sp.publik,
-		Scen: scener[scenFor(sp.publik)].Namn, Plats: 1, MaxAr: maxAr(), Svar: sp.svar,
+		Scen: scener[scenFor(sp.publik)].Namn, Slut: scener[scenFor(sp.publik)].Slut,
+		Plats: 1, Antal: len(s.spelare), MaxAr: maxAr(), Svar: sp.svar,
 	}
 	if s.fas == fasFacit {
 		l.Resultat = sp.resultat

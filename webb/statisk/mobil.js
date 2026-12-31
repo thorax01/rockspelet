@@ -127,8 +127,9 @@ function visaBesked(m) {
     [stort, smatt] = resultatText(m, r);
     knapp = m.runda < m.rundor ? "Nästa låt" : "Visa slutresultatet";
   } else {
-    stort = m.plats === 1 ? "Du vann turnén!" : `Plats ${m.plats}`;
-    smatt = `${tal(m.publik)} i publiken. Du nådde: ${m.scen}.`;
+    if (m.antal === 1) stort = "Turnén är slut";
+    else stort = m.plats === 1 ? "Du vann turnén!" : `Plats ${m.plats}`;
+    smatt = `Du ${m.slut}, med ${tal(m.publik)} i publiken.`;
     knapp = "Ny turné";
   }
   $("stort").textContent = stort;

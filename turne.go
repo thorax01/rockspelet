@@ -40,15 +40,16 @@ const (
 type scen struct {
 	Namn   string `json:"namn"`
 	Publik int    `json:"publik"` // så stor publik krävs
+	Slut   string `json:"slut"`   // hur turnén slutade, efter "Du" eller ett namn
 }
 
 var scener = []scen{
-	{"Källarklubb", 0},
-	{"Rockklubb", 150},
-	{"Folkpark", 300},
-	{"Konserthus", 700},
-	{"Ishall", 1500},
-	{"Arena", 4000},
+	{"Källarklubb", 0, "blev kvar i källaren"},
+	{"Rockklubb", 150, "tog rockklubben med storm"},
+	{"Folkpark", 300, "fick hela folkparken att gunga"},
+	{"Konserthus", 700, "sålde slut konserthuset"},
+	{"Ishall", 1500, "smälte isen i ishallen"},
+	{"Arena", 4000, "fyllde arenan"},
 }
 
 type satsning struct {
