@@ -10,9 +10,10 @@ handkontroller. Just nu finns steg 1: ett minitest av anslutningen.
    `brandvagg.cmd -TaBort`.
 
 ## Spela
-1. Dubbelklicka på `starta.cmd`. Tv-sidan öppnas i Chrome.
-2. I Chrome: menyn ⋮ > Casta (kan ligga under Spara och dela) > välj
-   Chromecast > casta fliken.
+1. Dubbelklicka på `starta.cmd`. Tv-sidan öppnas i din vanliga webbläsare.
+2. Casta fliken till Chromecasten. Saknar webbläsaren den funktionen,
+   öppna <http://localhost:8080/tv> i Edge: menyn ... > Fler verktyg >
+   Casta media till enhet.
 3. Skanna QR-koden med mobilen, skriv ett namn och tryck på knappen.
 
 Avsluta med Ctrl+C i det svarta fönstret. Poängen nollställs då.

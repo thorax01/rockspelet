@@ -23,7 +23,7 @@ func main() {
 	port := flag.Int("port", 8080, "porten som servern lyssnar på")
 	ip := flag.String("ip", "", "datorns adress på wifi, om servern gissar fel")
 	lyssna := flag.String("lyssna", "", "adress att lyssna på (tomt = alla)")
-	oppna := flag.Bool("oppna", false, "öppna tv-sidan i Chrome vid start")
+	oppna := flag.Bool("oppna", false, "öppna tv-sidan i standardwebbläsaren vid start")
 	flag.Parse()
 
 	if *ip == "" {
@@ -47,9 +47,10 @@ func main() {
 	fmt.Println("  Mobilerna: ", mobilURL)
 	fmt.Println("Avsluta med Ctrl+C.")
 
+	// Start väntar inte på webbläsaren, så spelet svarar även om den krånglar.
 	if *oppna {
-		if err := exec.Command("cmd", "/c", "start", "chrome", tvURL).Run(); err != nil {
-			fmt.Println("Kunde inte öppna Chrome. Öppna tv-sidan själv.")
+		if err := exec.Command("rundll32", "url.dll,FileProtocolHandler", tvURL).Start(); err != nil {
+			fmt.Println("Kunde inte öppna webbläsaren. Öppna tv-sidan själv.")
 		}
 	}
 	log.Fatal(http.Serve(l, nyRouter(nyttSpel(mobilURL))))

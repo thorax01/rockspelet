@@ -5,8 +5,9 @@ Löst inspirerat av Hitster men får inte vara ett plagiat: eget namn, egen
 grafik, egna regler.
 
 ## Så spelas det
-- Tv:n visar spelplanen och spelar musiken. Den är en webbsida som öppnas i
-  Chrome på pc:n och castas till en äldre Chromecast.
+- Tv:n visar spelplanen och spelar musiken. Den är en webbsida som öppnas på
+  pc:n och castas till en äldre Chromecast. Användaren har inte Chrome, utan
+  Comet (standard) och Edge.
 - Spelarna skannar en QR-kod på tv:n och använder mobilens webbläsare som
   handkontroll (Android och iPhone, ingen installation, samma wifi).
 - Hemliga val visas bara på den egna mobilen.
