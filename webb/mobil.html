@@ -9,17 +9,43 @@
 </head>
 <body class="mobil">
   <div id="status" hidden></div>
+
   <form id="logga-in" hidden>
     <h1>Rockspelet</h1>
     <input id="namn" aria-label="Ditt namn" placeholder="Ditt namn" maxlength="16" autocomplete="off" enterkeyhint="go">
-    <button>Gå med</button>
+    <button class="stor">Gå med</button>
     <p id="fel" role="alert"></p>
   </form>
+
   <main id="spela" hidden>
-    <p id="mitt-namn"></p>
-    <p id="poang">0</p>
-    <button id="knapp" type="button">Rocka!</button>
+    <header>
+      <span id="mitt-namn"></span>
+      <span id="scen"></span>
+      <span id="publik"></span>
+    </header>
+
+    <section id="fraga" hidden>
+      <p class="rad"><span id="runda"></span><span id="klocka"></span></p>
+      <p id="ar"></p>
+      <input id="reglage" type="range" aria-label="Årtal">
+      <div class="steg">
+        <button type="button" data-steg="-10">−10</button>
+        <button type="button" data-steg="-1">−1</button>
+        <button type="button" data-steg="1">+1</button>
+        <button type="button" data-steg="10">+10</button>
+      </div>
+      <p class="etikett">Hur mycket publik satsar du?</p>
+      <div id="satsningar"></div>
+      <button id="las" class="stor" type="button">Lås svaret</button>
+    </section>
+
+    <section id="besked" hidden>
+      <p id="stort"></p>
+      <p id="smatt"></p>
+      <button id="vidare" class="stor" type="button"></button>
+    </section>
   </main>
+
   <script src="/statisk/anslutning.js"></script>
   <script src="/statisk/mobil.js"></script>
 </body>

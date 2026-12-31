@@ -25,11 +25,14 @@ const (
 
 // spelare finns kvar i spelet även när mobilen tappat kontakten.
 type spelare struct {
-	id    int    // publikt, visas för tv:n
-	token string // hemligt, känns bara till av spelarens egen mobil
-	namn  string
-	poang int
-	k     *klient // nil när mobilen inte är ansluten
+	id         int    // publikt, visas för tv:n
+	token      string // hemligt, känns bara till av spelarens egen mobil
+	namn       string
+	publik     int
+	spelningar []string // utfallet av varje spelning hittills
+	svar       *svar    // hemligt tills facit visas
+	resultat   *resultat
+	k          *klient // nil när mobilen inte är ansluten
 }
 
 // klient är en WebSocket-anslutning, antingen en tv eller en mobil.
@@ -41,43 +44,95 @@ type klient struct {
 
 type spel struct {
 	mobilURL string
+	musik    string // mappen med ljudfiler
+	latar    []lat
+	demo     bool
+	svarstid time.Duration
 
 	mu      sync.Mutex
 	spelare []*spelare // i den ordning de gick med
-	tv      map[*klient]bool
+	nastaID int
+	tv      map[*klient]bool // värdet är om ljudet är påslaget
+
+	fas    string
+	runda  int // 1 är den första
+	rundor int
+	ko     []int // låtar som inte spelats än, som index i latar
+	lat    *lat
+	ljudID string // tomt när ingen musik ska spelas
+	slutar time.Time
 }
 
-func nyttSpel(mobilURL string) *spel {
-	return &spel{mobilURL: mobilURL, tv: map[*klient]bool{}}
+func nyttSpel(mobilURL, musik string, latar []lat) *spel {
+	s := &spel{
+		mobilURL: mobilURL, musik: musik, latar: latar, svarstid: 60 * time.Second,
+		tv: map[*klient]bool{}, fas: fasLobby,
+	}
+	if len(latar) == 0 {
+		s.latar, s.demo = demolatar(), true
+	}
+	return s
 }
 
 // Meddelanden från klienterna.
 type inkommande struct {
-	Typ   string `json:"typ"`  // "hej", "tryck" eller "puls"
+	Typ   string `json:"typ"`
 	Roll  string `json:"roll"` // "tv" eller "spelare", bara i "hej"
 	Token string `json:"token"`
 	Namn  string `json:"namn"`
+
+	Fas     string `json:"fas"`     // "vidare"
+	Runda   int    `json:"runda"`   // "vidare" och "svar"
+	Ar      int    `json:"ar"`      // "svar"
+	Procent int    `json:"procent"` // "svar"
+	Klar    bool   `json:"klar"`    // "svar"
+	Ljud    string `json:"ljud"`    // "ljudfel"
 }
 
-// Meddelanden till klienterna.
+// lage är det som både tv och mobiler får veta.
+type lage struct {
+	Typ    string `json:"typ"`
+	Fas    string `json:"fas"`
+	Runda  int    `json:"runda"`
+	Rundor int    `json:"rundor"`
+	KvarMs int64  `json:"kvarMs"`
+	LjudPa bool   `json:"ljudPa"`
+	Facit  *facit `json:"facit"` // nil tills frågan är avgjord
+}
+
 type tvLage struct {
-	Typ     string      `json:"typ"`
+	lage
 	URL     string      `json:"url"`
+	Demo    bool        `json:"demo"`
+	Ledtrad string      `json:"ledtrad"`
+	Ljud    string      `json:"ljud"`
+	Start   float64     `json:"start"`
+	Scener  []scen      `json:"scener"`
 	Spelare []tvSpelare `json:"spelare"`
 }
 
 type tvSpelare struct {
-	ID       int    `json:"id"`
-	Namn     string `json:"namn"`
-	Poang    int    `json:"poang"`
-	Ansluten bool   `json:"ansluten"`
+	ID         int       `json:"id"`
+	Namn       string    `json:"namn"`
+	Publik     int       `json:"publik"`
+	Scen       int       `json:"scen"`
+	Ansluten   bool      `json:"ansluten"`
+	Klar       bool      `json:"klar"`
+	Spelningar []string  `json:"spelningar"`
+	Resultat   *resultat `json:"resultat"`
 }
 
 type mobilLage struct {
-	Typ   string `json:"typ"`
-	Token string `json:"token"`
-	Namn  string `json:"namn"`
-	Poang int    `json:"poang"`
+	lage
+	Token      string     `json:"token"`
+	Namn       string     `json:"namn"`
+	Publik     int        `json:"publik"`
+	Scen       string     `json:"scen"`
+	Plats      int        `json:"plats"`
+	Satsningar []satsning `json:"satsningar"`
+	MaxAr      int        `json:"maxAr"`
+	Svar       *svar      `json:"svar"`
+	Resultat   *resultat  `json:"resultat"`
 }
 
 type fel struct {
@@ -174,25 +229,37 @@ func (s *spel) hantera(k *klient, m inkommande) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	switch m.Typ {
-	case "puls":
+	if m.Typ == "puls" {
 		k.sand(puls{"puls"})
-	case "hej":
-		if k.sp != nil || s.tv[k] {
-			return
-		}
-		if m.Roll == "tv" {
+		return
+	}
+	if _, arTv := s.tv[k]; arTv {
+		switch m.Typ {
+		case "ljudpa":
 			s.tv[k] = true
+			s.sandAlla()
+		case "ljudfel":
+			s.ljudfel(m.Ljud)
+		}
+		return
+	}
+	if k.sp == nil {
+		if m.Typ == "hej" && m.Roll == "tv" {
+			s.tv[k] = false
 			k.sand(s.tvLage())
-			return
+		} else if m.Typ == "hej" {
+			s.anslutSpelare(k, m)
 		}
-		s.anslutSpelare(k, m)
-	case "tryck":
-		if k.sp == nil || k.sp.k != k {
-			return
-		}
-		k.sp.poang++
-		s.meddela(k.sp)
+		return
+	}
+	if k.sp.k != k {
+		return // ersatt av en nyare anslutning
+	}
+	switch m.Typ {
+	case "vidare":
+		s.vidare(m)
+	case "svar":
+		s.taEmotSvar(k.sp, m)
 	}
 }
 
@@ -209,10 +276,11 @@ func (s *spel) anslutSpelare(k *klient, m inkommande) {
 			k.sand(fel{"fel", "Namnet är upptaget. Välj ett annat."})
 			return
 		}
-		// Ett ledigt namn som redan finns tas över med poängen kvar. Det
+		// Ett ledigt namn som redan finns tas över med publiken kvar. Det
 		// räddar den som bytt webbläsare och därmed tappat sin token.
 		if sp == nil {
-			sp = &spelare{id: len(s.spelare) + 1, token: rand.Text(), namn: namn}
+			s.nastaID++
+			sp = &spelare{id: s.nastaID, token: rand.Text(), namn: namn, publik: startPublik}
 			s.spelare = append(s.spelare, sp)
 		}
 	}
@@ -222,7 +290,7 @@ func (s *spel) anslutSpelare(k *klient, m inkommande) {
 	}
 	sp.k = k
 	k.sp = sp
-	s.meddela(sp)
+	s.sandAlla()
 }
 
 func (s *spel) kopplaFran(k *klient) {
@@ -232,29 +300,72 @@ func (s *spel) kopplaFran(k *klient) {
 	// En ersatt anslutning får inte koppla från den nya.
 	if k.sp != nil && k.sp.k == k {
 		k.sp.k = nil
-		s.meddela(k.sp)
+		s.kollaAllaKlara()
 	}
+	s.sandAlla()
 }
 
-// meddela skickar nytt läge till tv:n och till den spelare som ändrats.
-func (s *spel) meddela(sp *spelare) {
-	if sp.k != nil {
-		sp.k.sand(mobilLage{"lage", sp.token, sp.namn, sp.poang})
+// sandAlla skickar hela läget till alla, var och en med bara det den får se.
+func (s *spel) sandAlla() {
+	tv := s.tvLage()
+	for k := range s.tv {
+		k.sand(tv)
 	}
-	lage := s.tvLage()
-	for tv := range s.tv {
-		tv.sand(lage)
-	}
-}
-
-func (s *spel) tvLage() tvLage {
-	l := tvLage{Typ: "lage", URL: s.mobilURL, Spelare: []tvSpelare{}}
 	for _, sp := range s.spelare {
-		l.Spelare = append(l.Spelare, tvSpelare{sp.id, sp.namn, sp.poang, sp.k != nil})
+		if sp.k != nil {
+			sp.k.sand(s.mobilLage(sp))
+		}
+	}
+}
+
+func (s *spel) gemensamt() lage {
+	l := lage{Typ: "lage", Fas: s.fas, Runda: s.runda, Rundor: s.rundor, LjudPa: s.ljudPa()}
+	switch s.fas {
+	case fasFraga:
+		l.KvarMs = max(0, time.Until(s.slutar).Milliseconds())
+	case fasFacit:
+		l.Facit = &facit{s.lat.Titel, s.lat.Artist, s.lat.Ar}
 	}
 	return l
 }
 
+func (s *spel) tvLage() tvLage {
+	l := tvLage{lage: s.gemensamt(), URL: s.mobilURL, Demo: s.demo, Scener: scener, Spelare: []tvSpelare{}}
+	if s.ljudID != "" {
+		l.Ljud, l.Start, l.Ledtrad = s.ljudID, s.lat.Introstart, s.lat.ledtrad
+	}
+	for _, sp := range s.spelare {
+		t := tvSpelare{
+			ID: sp.id, Namn: sp.namn, Publik: sp.publik, Scen: scenFor(sp.publik), Ansluten: sp.k != nil,
+			Klar: sp.svar != nil && sp.svar.Klar, Spelningar: append([]string{}, sp.spelningar...),
+		}
+		if s.fas == fasFacit {
+			t.Resultat = sp.resultat
+		}
+		l.Spelare = append(l.Spelare, t)
+	}
+	return l
+}
+
+func (s *spel) mobilLage(sp *spelare) mobilLage {
+	l := mobilLage{
+		lage: s.gemensamt(), Token: sp.token, Namn: sp.namn, Publik: sp.publik,
+		Scen: scener[scenFor(sp.publik)].Namn, Plats: 1, MaxAr: maxAr(), Svar: sp.svar,
+	}
+	if s.fas == fasFacit {
+		l.Resultat = sp.resultat
+	}
+	for _, x := range satsningar {
+		x.Antal = antalFor(sp.publik, x.Procent)
+		l.Satsningar = append(l.Satsningar, x)
+	}
+	for _, annan := range s.spelare {
+		if annan.publik > sp.publik {
+			l.Plats++
+		}
+	}
+	return l
+}
 func (s *spel) hittaToken(token string) *spelare {
 	if token == "" {
 		return nil

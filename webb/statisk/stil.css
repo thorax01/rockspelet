@@ -5,10 +5,12 @@
   --dov: #b3a48d;
   --rod: #d8371f;
   --gul: #f0a81c;
+  --gron: #7fb545;
 }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+p { margin: 0; }
 
 body {
   margin: 0;
@@ -17,11 +19,11 @@ body {
   font-family: "Segoe UI", system-ui, sans-serif;
 }
 
-h1, .siffra, #poang, #knapp {
+h1, .siffra, #rubrik, #klocka, #ar, #stort, .stor {
   font-family: Impact, "Arial Narrow", system-ui, sans-serif;
   font-weight: 700;
-  text-transform: uppercase;
 }
+h1 { text-transform: uppercase; color: var(--rod); }
 
 #status {
   position: fixed;
@@ -31,7 +33,7 @@ h1, .siffra, #poang, #knapp {
   color: var(--svart);
   text-align: center;
   font-weight: 600;
-  z-index: 1;
+  z-index: 2;
 }
 
 /* ---------- Tv ---------- */
@@ -40,43 +42,84 @@ h1, .siffra, #poang, #knapp {
   height: 100vh;
   overflow: hidden;
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 5vw;
-  padding: 5vh 4vw;
+  grid-template-columns: 50vh minmax(0, 1fr);
+  gap: 4vw;
+  padding: 4vh 3vw;
   font-size: 2.6vh;
 }
 
-.tv .anslut { width: 50vh; text-align: center; align-self: center; }
-.tv h1 { margin: 0 0 3vh; font-size: 9vh; line-height: 1; color: var(--rod); }
+.tv .anslut { text-align: center; align-self: center; }
+.tv h1 { margin: 0 0 3vh; font-size: 9vh; line-height: 1; }
 .tv .qr { display: block; width: 100%; border-radius: 1vh; }
-.tv .anslut p { margin: 2vh 0 0; }
-.tv #adress { font-size: 3.4vh; font-weight: 700; color: var(--gul); }
+.tv .hjalp { margin-top: 2vh; }
+.tv #adress { margin-top: 1vh; font-size: 3.2vh; font-weight: 700; color: var(--gul); }
 
-.tv #tomt { align-self: center; font-size: 5vh; color: var(--dov); }
+/* När turnén rullar krymper QR-koden men finns kvar för den som vill in. */
+.tv:not([data-fas="lobby"]) { grid-template-columns: 22vh minmax(0, 1fr); gap: 3vw; }
+.tv:not([data-fas="lobby"]) .anslut { align-self: end; }
+.tv:not([data-fas="lobby"]) h1 { font-size: 3.9vh; margin-bottom: 1.5vh; }
+.tv:not([data-fas="lobby"]) .hjalp { display: none; }
+.tv:not([data-fas="lobby"]) #adress { font-size: 1.9vh; }
 
-.tv ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  align-self: center;
-  display: grid;
-  gap: 1.6vh;
-}
+.tv main { display: flex; flex-direction: column; min-height: 0; }
+.tv header { display: flex; justify-content: space-between; align-items: center; height: 8vh; font-size: 3.4vh; color: var(--dov); }
+.tv #klocka { font-size: 8vh; line-height: 1; color: var(--ljus); }
+.tv #klocka.brattom { color: var(--rod); }
 
+.tv #affisch { flex: 1; display: grid; align-content: center; gap: 1.5vh; min-height: 0; }
+.tv #rubrik { font-size: 8.5vh; line-height: 1.05; }
+.tv #under { font-size: 3.6vh; color: var(--dov); text-wrap: balance; }
+.tv[data-fas="facit"] #rubrik { font-size: 15vh; line-height: 1; color: var(--gul); }
+.tv[data-fas="facit"] #under { font-size: 4.6vh; color: var(--ljus); }
+
+.tv ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.8vh; }
 .tv li {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20vw 9vw;
+  grid-template-areas: "namn utfall siffra" "vag logg siffra";
   align-items: center;
-  justify-content: space-between;
-  gap: 2vw;
-  padding: 0.8vh 2vw;
+  column-gap: 1.5vw;
+  padding: 0.5vh 1.2vw;
   background: var(--panel);
-  border-left: 1vh solid var(--rod);
+  border-left: 0.9vh solid var(--dov);
 }
+.tv .namn { grid-area: namn; font-size: 2.9vh; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv .utfall { grid-area: utfall; font-size: 2.6vh; text-align: right; }
+.tv .vag { grid-area: vag; display: flex; gap: 0.4vw; }
+.tv .logg { grid-area: logg; display: flex; gap: 0.3vw; justify-content: end; }
+.tv .siffra { grid-area: siffra; font-size: 5vh; text-align: right; color: var(--gul); }
 
-.tv .namn { font-size: 4.6vh; font-weight: 600; overflow-wrap: anywhere; }
-.tv .siffra { font-size: 7vh; line-height: 1.1; color: var(--gul); }
-.tv li.borta { opacity: 0.45; border-left-color: var(--dov); }
-.tv li.borta .namn::after { content: " (borta)"; font-weight: 400; font-size: 0.7em; }
+.tv .stopp { flex: 1; border-top: 0.5vh solid #4a4038; font-size: 1.7vh; color: #857865; white-space: nowrap; }
+.tv .stopp.natt { border-color: var(--gul); }
+.tv .stopp.har { color: var(--ljus); font-weight: 700; }
+
+.tv .logg i { width: 1.6vh; height: 1.6vh; border-radius: 50%; background: var(--dov); }
+.tv .logg i.fulltraff { background: var(--gul); }
+.tv .logg i.fullsatt { background: var(--gron); }
+.tv .logg i.utbuad { background: var(--rod); }
+.tv .logg i.installd { background: none; border: 0.3vh solid var(--dov); }
+
+.tv li.klar, .tv li.fullsatt { border-color: var(--gron); }
+.tv li.fulltraff { border-color: var(--gul); }
+.tv li.utbuad { border-color: var(--rod); }
+.tv li.borta { opacity: 0.45; }
+.tv li.borta .namn::after { content: " (borta)"; font-weight: 400; }
+
+.tv #ljudknapp {
+  position: fixed;
+  right: 3vw;
+  top: 4vh;
+  padding: 2vh 3vw;
+  border: 0;
+  border-radius: 1vh;
+  background: var(--gul);
+  color: var(--svart);
+  font: inherit;
+  font-size: 4vh;
+  font-weight: 700;
+  cursor: pointer;
+  z-index: 1;
+}
 
 /* ---------- Mobil ---------- */
 
@@ -84,45 +127,68 @@ h1, .siffra, #poang, #knapp {
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
-  place-items: center;
-  padding: 3.5rem 1.25rem 1.25rem;
+  padding: 1rem 1.25rem 1.25rem;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.mobil form { width: min(100%, 22rem); display: grid; gap: 1rem; }
-.mobil h1 { margin: 0; font-size: 3rem; text-align: center; color: var(--rod); }
+.mobil button { font: inherit; color: var(--ljus); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.mobil .stor {
+  width: 100%;
+  padding: 1rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: var(--rod);
+  color: #fff;
+  font-family: Impact, "Arial Narrow", system-ui, sans-serif;
+  font-size: 1.6rem;
+}
+.mobil .stor:active { transform: scale(0.98); }
 
-.mobil input,
-.mobil form button {
+.mobil form { width: min(100%, 22rem); margin: auto; display: grid; gap: 1rem; }
+.mobil h1 { margin: 0; font-size: 3rem; text-align: center; }
+.mobil #namn {
+  width: 100%;
   font: inherit;
   font-size: 1.25rem; /* minst 16 px, annars zoomar iPhone in */
   padding: 0.9rem 1rem;
-  border-radius: 0.5rem;
+  border-radius: 0.6rem;
   border: 2px solid var(--dov);
   background: var(--panel);
   color: var(--ljus);
 }
+.mobil #fel { min-height: 1.5em; color: var(--gul); text-align: center; }
 
-.mobil form button { background: var(--ljus); border-color: var(--ljus); color: var(--svart); font-weight: 700; }
-.mobil #fel { margin: 0; min-height: 1.5em; color: var(--gul); text-align: center; }
+.mobil main { width: min(100%, 26rem); margin: 0 auto; display: flex; flex-direction: column; }
+.mobil main[inert] { opacity: 0.5; }
+.mobil header { display: flex; align-items: baseline; gap: 0.75rem; padding-bottom: 0.75rem; border-bottom: 2px solid var(--panel); }
+.mobil #mitt-namn { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mobil #scen { flex: 1; color: var(--dov); white-space: nowrap; }
+.mobil #publik { font-weight: 700; font-size: 1.4rem; color: var(--gul); }
 
-.mobil #spela { display: grid; justify-items: center; gap: 1rem; text-align: center; }
-.mobil #mitt-namn { margin: 0; font-size: 1.5rem; font-weight: 600; }
-.mobil #poang { margin: 0; font-size: 5rem; line-height: 1; color: var(--gul); }
+.mobil section { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.9rem; }
+.mobil .rad { display: flex; justify-content: space-between; align-items: baseline; color: var(--dov); }
+.mobil #klocka { font-size: 1.5rem; color: var(--ljus); }
+.mobil #ar { font-size: 5.5rem; line-height: 1; text-align: center; color: var(--gul); }
+.mobil #reglage { width: 100%; height: 2.5rem; margin: 0; accent-color: var(--rod); }
 
-.mobil #knapp {
-  width: min(72vw, 50vh);
-  aspect-ratio: 1;
-  border: 0;
-  border-radius: 50%;
-  background: var(--rod);
-  color: #fff;
-  font-size: 3rem;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  -webkit-tap-highlight-color: transparent;
+.mobil .steg, .mobil #satsningar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+.mobil .steg button, .mobil #satsningar button {
+  min-height: 3rem;
+  padding: 0.5rem 0.2rem;
+  border: 2px solid transparent;
+  border-radius: 0.6rem;
+  background: var(--panel);
 }
+.mobil .steg button { font-size: 1.15rem; font-weight: 600; }
+.mobil #satsningar button { font-size: 0.85rem; }
+.mobil #satsningar b { display: block; font-size: 1.2rem; }
+.mobil #satsningar [aria-pressed="true"] { border-color: var(--gul); background: #3b2e1c; }
+.mobil .etikett { margin-top: 0.4rem; text-align: center; }
 
-.mobil #knapp:active { transform: scale(0.95); }
-.mobil #knapp:disabled { background: var(--panel); color: var(--dov); }
+.mobil #besked { text-align: center; }
+.mobil #stort { font-size: 4.2rem; line-height: 1.05; }
+.mobil #smatt { font-size: 1.2rem; margin-bottom: 1.5rem; text-wrap: balance; }
+.mobil .fulltraff #stort { color: var(--gul); }
+.mobil .fullsatt #stort { color: var(--gron); }
+.mobil .utbuad #stort { color: var(--rod); }

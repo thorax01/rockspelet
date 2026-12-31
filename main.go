@@ -24,6 +24,7 @@ func main() {
 	ip := flag.String("ip", "", "datorns adress på wifi, om servern gissar fel")
 	lyssna := flag.String("lyssna", "", "adress att lyssna på (tomt = alla)")
 	oppna := flag.Bool("oppna", false, "öppna tv-sidan i standardwebbläsaren vid start")
+	musik := flag.String("musik", "musik", "mappen med ljudfiler och latar.json")
 	flag.Parse()
 
 	if *ip == "" {
@@ -42,6 +43,19 @@ func main() {
 		log.Fatalf("Kunde inte öppna port %d. Är spelet redan igång i ett annat fönster?\n%v", *port, err)
 	}
 
+	latar, rapport, err := laddaLatar(*musik)
+	if err != nil {
+		log.Fatal(err)
+	}
+	for _, rad := range rapport {
+		fmt.Println(rad)
+	}
+	if len(latar) == 0 {
+		fmt.Println("Inga spelbara låtar i mappen musik, så spelet startar i provläge.")
+	} else {
+		fmt.Printf("%d låtar redo.\n", len(latar))
+	}
+
 	fmt.Println("Rockspelet är igång!")
 	fmt.Println("  Tv-sidan:  ", tvURL)
 	fmt.Println("  Mobilerna: ", mobilURL)
@@ -53,7 +67,7 @@ func main() {
 			fmt.Println("Kunde inte öppna webbläsaren. Öppna tv-sidan själv.")
 		}
 	}
-	log.Fatal(http.Serve(l, nyRouter(nyttSpel(mobilURL))))
+	log.Fatal(http.Serve(l, nyRouter(nyttSpel(mobilURL, *musik, latar))))
 }
 
 func nyRouter(s *spel) http.Handler {
@@ -72,6 +86,7 @@ func nyRouter(s *spel) http.Handler {
 	mux.HandleFunc("GET /tv", sida("tv.html"))
 	mux.Handle("GET /statisk/", http.FileServerFS(filer))
 	mux.HandleFunc("GET /ws", s.hanteraWS)
+	mux.HandleFunc("GET /ljud/{id}", s.hanteraLjud)
 	mux.HandleFunc("GET /qr.png", func(w http.ResponseWriter, r *http.Request) {
 		png, err := qrcode.Encode(s.mobilURL, qrcode.Medium, 640)
 		if err != nil {

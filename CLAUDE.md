@@ -28,7 +28,7 @@ grafik, egna regler.
 - Ren HTML/CSS/JavaScript i klienterna, inget tungt ramverk.
 - En spelare vars skärm slocknat ska kunna återansluta med poängen kvar.
 - Musiken är användarens egna ljudfiler i mappen `musik/`, med låtdata i
-  `latar.json` (titel, artist, år, gitarrist, original/cover, introstart).
+  `musik/latar.json` (titel, artist, år, gitarrist, original/cover, introstart).
 - `musik/` ska ligga i `.gitignore` och får **aldrig** hamna på GitHub.
 
 ## Ordning

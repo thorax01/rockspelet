@@ -19,8 +19,10 @@ function skapaAnslutning({ hej, vidMeddelande, vidStatus }) {
       ws.close();
     }
     const denna = (ws = new WebSocket(`ws://${location.host}/ws`));
-    // En anslutning som aldrig blir klar ska inte få hänga.
-    vakt = setTimeout(anslut, 4000);
+    // En anslutning som aldrig blir klar ska inte få hänga. Efter många
+    // misslyckade försök väntar Chromium själv upp till 5 sekunder, så gränsen
+    // måste ligga en bra bit över det.
+    vakt = setTimeout(anslut, 12000);
 
     denna.onopen = () => {
       clearTimeout(vakt);
