@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <title>Rockspelet</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/statisk/stil.css">
+</head>
+<body class="tv">
+  <div id="status" hidden>Tappade kontakten med servern. Försöker igen…</div>
+  <section class="anslut">
+    <h1>Rockspelet</h1>
+    <img class="qr" src="/qr.png" alt="QR-kod till spelet">
+    <p>Skanna med mobilen, på samma wifi</p>
+    <p id="adress"></p>
+  </section>
+  <p id="tomt">Väntar på bandet…</p>
+  <ul id="spelare"></ul>
+  <script src="/statisk/anslutning.js"></script>
+  <script src="/statisk/tv.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rockspelet</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/statisk/stil.css">
+</head>
+<body class="mobil">
+  <div id="status" hidden></div>
+  <form id="logga-in" hidden>
+    <h1>Rockspelet</h1>
+    <input id="namn" aria-label="Ditt namn" placeholder="Ditt namn" maxlength="16" autocomplete="off" enterkeyhint="go">
+    <button>Gå med</button>
+    <p id="fel" role="alert"></p>
+  </form>
+  <main id="spela" hidden>
+    <p id="mitt-namn"></p>
+    <p id="poang">0</p>
+    <button id="knapp" type="button">Rocka!</button>
+  </main>
+  <script src="/statisk/anslutning.js"></script>
+  <script src="/statisk/mobil.js"></script>
+</body>
+</html>

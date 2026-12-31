@@ -1,0 +1,4 @@
+# Egna ljudfiler, ska aldrig till GitHub
+musik/
+
+*.exe

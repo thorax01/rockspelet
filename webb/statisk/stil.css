@@ -1,0 +1,128 @@
+:root {
+  --svart: #14110f;
+  --panel: #241e1a;
+  --ljus: #f3e6cf;
+  --dov: #b3a48d;
+  --rod: #d8371f;
+  --gul: #f0a81c;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--svart);
+  color: var(--ljus);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+h1, .siffra, #poang, #knapp {
+  font-family: Impact, "Arial Narrow", system-ui, sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+#status {
+  position: fixed;
+  inset: 0 0 auto;
+  padding: 0.6em;
+  background: var(--gul);
+  color: var(--svart);
+  text-align: center;
+  font-weight: 600;
+  z-index: 1;
+}
+
+/* ---------- Tv ---------- */
+
+.tv {
+  height: 100vh;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5vw;
+  padding: 5vh 4vw;
+  font-size: 2.6vh;
+}
+
+.tv .anslut { width: 50vh; text-align: center; align-self: center; }
+.tv h1 { margin: 0 0 3vh; font-size: 9vh; line-height: 1; color: var(--rod); }
+.tv .qr { display: block; width: 100%; border-radius: 1vh; }
+.tv .anslut p { margin: 2vh 0 0; }
+.tv #adress { font-size: 3.4vh; font-weight: 700; color: var(--gul); }
+
+.tv #tomt { align-self: center; font-size: 5vh; color: var(--dov); }
+
+.tv ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  align-self: center;
+  display: grid;
+  gap: 1.6vh;
+}
+
+.tv li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2vw;
+  padding: 0.8vh 2vw;
+  background: var(--panel);
+  border-left: 1vh solid var(--rod);
+}
+
+.tv .namn { font-size: 4.6vh; font-weight: 600; overflow-wrap: anywhere; }
+.tv .siffra { font-size: 7vh; line-height: 1.1; color: var(--gul); }
+.tv li.borta { opacity: 0.45; border-left-color: var(--dov); }
+.tv li.borta .namn::after { content: " (borta)"; font-weight: 400; font-size: 0.7em; }
+
+/* ---------- Mobil ---------- */
+
+.mobil {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 3.5rem 1.25rem 1.25rem;
+  touch-action: manipulation;
+}
+
+.mobil form { width: min(100%, 22rem); display: grid; gap: 1rem; }
+.mobil h1 { margin: 0; font-size: 3rem; text-align: center; color: var(--rod); }
+
+.mobil input,
+.mobil form button {
+  font: inherit;
+  font-size: 1.25rem; /* minst 16 px, annars zoomar iPhone in */
+  padding: 0.9rem 1rem;
+  border-radius: 0.5rem;
+  border: 2px solid var(--dov);
+  background: var(--panel);
+  color: var(--ljus);
+}
+
+.mobil form button { background: var(--ljus); border-color: var(--ljus); color: var(--svart); font-weight: 700; }
+.mobil #fel { margin: 0; min-height: 1.5em; color: var(--gul); text-align: center; }
+
+.mobil #spela { display: grid; justify-items: center; gap: 1rem; text-align: center; }
+.mobil #mitt-namn { margin: 0; font-size: 1.5rem; font-weight: 600; }
+.mobil #poang { margin: 0; font-size: 5rem; line-height: 1; color: var(--gul); }
+
+.mobil #knapp {
+  width: min(72vw, 50vh);
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: var(--rod);
+  color: #fff;
+  font-size: 3rem;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobil #knapp:active { transform: scale(0.95); }
+.mobil #knapp:disabled { background: var(--panel); color: var(--dov); }
